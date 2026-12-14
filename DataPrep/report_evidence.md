@@ -414,6 +414,127 @@ limit interpretation. The test remains unopened.
 
 ## Rubric and remaining evidence
 
+### Cycle 5 detector experiments in progress
+
+A 512-pixel YOLO11n one-epoch pilot on 500 training and 100 validation tuning
+images took 132.0 seconds on the Ryzen 7 4800H CPU and produced tuning AP50
+0.00102, with no matched boxes at the tuning-selected threshold. A planned
+2,000-image square-batch run was interrupted during its first epoch after its
+CPU cost became clear; it produced no scored checkpoint. Rectangular batching
+was then used to reduce padding of the wide source images. This also changes
+the trainer's augmentation behavior, so its effect on quality cannot be
+attributed to speed alone.
+
+The 2,000-image, five-epoch rectangular run used the official YOLO11n generic
+weights, 512-pixel longest side, batch 4, four CPU threads, seed 0 and the same
+100 validation tuning images as the classical study. Training and framework
+validation took 565.7 seconds. Checkpoint and threshold were selected on those
+tuning images, giving AP50 0.09042, 37 TP, 160 FP and 99 FN. The fixed
+checkpoint and threshold 0.09975962340831757 were then applied to the same
+ordered 626 validation comparison IDs and derived boxes as the classical
+localization reference. Results were AP50 0.12391, 278 TP, 732 FP, 699 FN and
+box cost/image 12.335 under 10:1 costs. The classical full-training reference
+gave AP50 0.02228, 127 TP, 730 FP, 850 FN and cost/image 14.744 on those same
+images. The neural run used fewer training images, pretrained weights and
+different preprocessing, so the comparison does not isolate these factors.
+
+For classes 1 through 4 the neural detector matched 0/159, 0/15, 273/716 and
+5/87 reference boxes at the fixed threshold. AP50 across retained scores was
+0.09082, 0.00338, 0.25030 and 0.15112 respectively. The score floor was 0.001.
+Both checkpoint and threshold selection used the same small tuning subset, and
+the comparison subset has been examined repeatedly across experiments. The
+test remains unopened. A further three-epoch full-training continuation was
+started from the tuning-selected checkpoint. Its measured results follow below.
+Model initialization, trainer args,
+version, manifest hash, validation IDs and predictions are recorded locally in
+MLflow. Ultralytics licensing remains a deployment consideration.
+
+### Full-training continuation and baseline comparison
+
+The 2,000-image checkpoint (SHA-256
+`830b52344f6597f70d9fefb9f0fe105c3b1c179a1f7489f8774249852b56949c`)
+initialized a further three-epoch run over all 10,050 training images using the
+same 512-pixel rectangular configuration. The continuation resets the trainer
+and optimizer and is not a bitwise resume of the first run. Training and
+framework validation took 1,694.0 seconds; the initial stage took 565.7
+seconds. Best-checkpoint selection used the same 100 tuning images, where AP50
+was 0.11625. The selected checkpoint SHA-256 is
+`2efd6c9080c8bb2eb0e70633b533837aefd0ca2a9a035579324da22c976ddeaa`.
+Its training run ID is `aaab8d7cdff74a9088c768a56b502e3e`.
+Reported process-lifetime peak working sets were 794.4 MiB for the first stage
+and 824.0 MiB for the continuation. These are process peaks, not total machine
+or child-process memory measurements.
+
+The checkpoint's threshold was subsequently selected by 10:1 per-box cost on
+all 626 tuning images, yielding 0.07305776327848434 (run
+`9869dabe63e8491d90a3ed2e4fbd1c8e`). Applying that threshold to the fixed 626
+comparison images (run `2fa6f50a67234c8986d97227eb7b4967`) gave:
+
+| Model | AP50 | AP50:95 | TP | FP | FN | Cost/image |
+|---|---:|---:|---:|---:|---:|---:|
+| Classical Extra Trees localization | 0.02228 | 0.00769 | 127 | 730 | 850 | 14.744 |
+| YOLO11n, 2,000 images, five epochs | 0.12391 | 0.04990 | 278 | 732 | 699 | 12.335 |
+| YOLO11n, full-training continuation | 0.20214 | 0.08482 | 417 | 1,021 | 560 | 10.577 |
+
+The two YOLO runs used different tuning sample sizes for threshold selection,
+although their comparison IDs and evaluation rules match. The full-training
+model matched 64/159 class-1, 0/15 class-2, 331/716 class-3 and 22/87 class-4
+boxes. Per-class AP50 was 0.25654, 0.00071, 0.27886 and 0.27246 respectively.
+All three comparisons use component-derived bounding boxes and a 0.5 IoU match.
+The full model was initialized from the earlier 2,000-image checkpoint, so
+the contribution of full-data training cannot be isolated from the initial
+five epochs. The validation comparison has been examined repeatedly.
+
+A diagnostic selected a separate 10:1 cost threshold for each class on the
+626 tuning images using the existing `threshold_sweep` and `choose_threshold`
+functions. Class 1 through 4 thresholds were 0.09468664973974228,
+0.015685595571994785, 0.06660585105419159 and 0.031150825321674347. On the
+comparison images this produced 432 TP, 1,121 FP and 545 FN, cost/image 10.497,
+with zero class-2 matches. Compared with the single threshold it added 15 TP
+and 100 FP. This is exploratory and is reconstructible from the two saved
+prediction files and the threshold functions. It does not resolve the rare-class
+failure, and the tuning subset contains only 16 class-2 boxes.
+
+A CPU timing run on the first 100 comparison images used five warm-ups, four
+threads, the same image size and score floor, and timed a decoded BGR image
+through YOLO preprocessing, inference and NMS, excluding disk. Median/p95/max
+times were 25.6/38.2/52.9 ms on the Ryzen 7 4800H. It does not include the
+entire factory pipeline and is not the planned paired optimization benchmark.
+The benchmark run is stored in local MLflow. Selected checkpoints, trainer
+settings, tuning and comparison predictions, and timing were also copied to
+`projet/artifacts/detector/` on the working branch for review. Loading the
+retained full checkpoint exactly reproduced the saved predictions for the first
+five comparison images. This local sample check is not a clean-clone replay.
+The test split remains unopened, segmentation remains to be trained, and the
+current detector is not a production-ready result.
+
+### Rare-class diagnosis and higher-resolution inference
+
+The saved 512-pixel detector predictions were inspected against the 15 class-2
+comparison reference boxes. Fourteen had no prediction of any class with IoU
+at least 0.1 above the selected threshold 0.07305776327848434. One of these 15
+had a same-class prediction with IoU 0.56 below that threshold. The remaining
+fourteen also lacked a same-class IoU-0.5 match among retained predictions
+down to the score floor 0.001. These statements describe the model's retained
+post-NMS predictions, not its internal raw proposals. Some boxes have partial
+overlap at lower scores. Three annotated overlays were visually inspected.
+The class-2 boxes in this sample are narrow, between 6 and 33 source pixels
+wide, and the sample contains 15 boxes from 11 images.
+
+Using the same 512-trained checkpoint at 1024 pixels, a fresh 10:1 threshold
+was selected on the same 626 tuning IDs. At threshold 0.12096584588289261,
+the shared 626 comparison images yielded AP50 0.11738, 238 TP, 1,307 FP and
+739 FN, cost/image 13.893. The earlier 512-pixel inference gave AP50 0.20214,
+417 TP, 1,021 FP and 560 FN, cost/image 10.577. The 1024-pixel run had zero
+of 15 class-2 matches at the selected threshold, although its class-2 AP50
+across retained scores was 0.07290. The threshold was tuned separately for
+each resolution. Four-thread decoded-image CPU median/p95/max times for the
+1024-pixel candidate on the first 100 comparison images were 51.1/66.8/107.5
+ms, excluding disk and measured in a separate session. The 512-pixel model
+remains the current candidate. Neither repeated validation comparison is a
+final test result. Further 1024-pixel training and original-mask segmentation
+experiments are in progress.
+
 ### Classical localization follow-up
 
 On 2026-11-23, the region detector was extended with three interleaved contrast
@@ -626,3 +747,28 @@ to be completed. The owner clarified that any dataset may be used.
 Codex assisted with project planning, dataset research, repository and data
 preparation, inspection scripts, classical pilot, MLflow integration, checks and documentation. Add further actual
 uses as they occur so the owner can write the required final disclosure.
+# Kaggle GPU training handoff
+
+The Cycle 5 notebook embeds the reviewed split, validation IDs, and the relevant
+training and preprocessing sources. It reconstructs boxes and independent class
+masks from the original competition annotations after checking the annotation
+checksum. It trains YOLO11n at 1024 pixels and DeepLabV3 with an ImageNet-pretrained
+MobileNetV3-Large backbone. The tuning and comparison IDs remain separate and the
+notebook evaluates neither the comparison nor the held-out test subset. Segmentation
+checkpoint and threshold selection default to the first 100 tuning images. The
+notebook exports weights, tuning results, configuration, package versions and
+source directly without requiring MLflow. The 512-by-96 segmentation
+resize can erase small masks, so it records the affected training images.
+
+These are planned experiments, not measured results. GPU execution, performance,
+and the comparison with existing baselines remain to be assessed after the user
+returns the completed notebook and output archive. CPU cadence remains to be
+measured separately on the target hardware.
+
+The local continuation pilot finished before the Kaggle handoff. It trained the
+existing detector for three more epochs on 2,000 training images with rectangular
+1024-pixel inputs. On the 100 tuning images it recorded mAP50 0.2209, 42 matched
+boxes, 107 false positives, and 94 misses at the selected threshold 0.1333.
+Training took 1,176 seconds on the local CPU. These tuning-set figures do not
+constitute a comparison-set result and cannot establish an improvement.
+

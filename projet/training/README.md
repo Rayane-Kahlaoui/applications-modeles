@@ -123,7 +123,52 @@ stores the trainer settings, source, checkpoint, predictions, IDs and results.
 Threshold and best-checkpoint selection use the supplied tuning images. To run a
 fixed checkpoint on a separate comparison list, use `--evaluate-only`,
 `--validation-id-key comparison_ids` and `--fixed-threshold` selected beforehand.
+To tune a saved checkpoint on an explicit validation tuning list, use
+`--evaluate-only --tune-threshold` with that list's key before comparison.
 This is an exploratory pilot and its local output and checkpoint are Git-ignored.
+
+The runner also accepts `--image-size`, `--batch`, `--threads` and `--rect` for CPU
+experiments. It records the manifest hash, library versions, thread count,
+training settings, epoch history and the process-lifetime peak Windows working
+set when available. A 512-pixel one-epoch run on 500 training images took about
+132 seconds for training and framework validation on a Ryzen 7 4800H. A simple
+linear estimate for a 10,050-image epoch is about 44 minutes, with actual time
+dependent on images, caching and validation. This estimate used square training;
+rectangular batches can reduce padding for these wide images and affect
+augmentation, so measure their accuracy and time separately. Its tuning AP50 was 0.00102, with
+zero matches at the chosen threshold. The 100-image tuning subset supports
+exploration and has small per-class counts.
+
+Use identical image IDs and reference boxes when comparing with the classical
+localization reference. That reference achieved AP50 0.02228 and 127 TP,
+730 FP and 850 FN on 626 repeatedly examined validation comparison images.
+Choose the detector checkpoint and threshold on tuning, then use the fixed
+checkpoint and threshold on the comparison IDs. Do not tune on the held-out test.
+
+## Original-mask segmentation
+
+`segmentation.py` trains a four-channel DeepLabV3 model with a pretrained
+MobileNetV3-Large backbone. It uses the prepared original class masks, including
+overlaps and defect-free images. The whole 1600-by-256 strip is resized to
+512-by-96 for training and inference. Training uses horizontal flips and modest
+brightness changes, AdamW, BCE and soft Dice losses. It records how many
+positive training masks disappear during nearest-neighbor resizing. Checkpoints
+are selected by macro pixel IoU at 0.5 on the supplied tuning images; a single
+mask threshold is then chosen from a declared grid on those images.
+
+```powershell
+.\.venv\Scripts\python.exe -m projet.training.segmentation --weights .cache/weights/mobilenet_v3_large-5c1a4163.pth --validation-ids .cache/proposal-study-v2/results.json --train-count 2000 --validation-count 100 --epochs 5 --output .cache/segmentation-run
+```
+
+For a fixed-threshold comparison, pass the saved `model.pt` via `--weights`,
+the shared comparison IDs via `--validation-ids` and `--validation-id-key`, and
+`--evaluate-only --fixed-threshold` from tuning. `--save-predictions` writes
+four-channel full-resolution binary PNG masks in a ZIP archive, where channel
+indices 0 through 3 match the four dataset classes. `--benchmark` measures
+decoded-image through full-size mask inference and excludes disk. Pixel IoU and
+Dice compare predictions against original-resolution masks. An image alert is
+recorded when any predicted class mask contains a positive pixel. Pixel-IoU
+threshold selection is distinct from 10:1 box-cost threshold selection.
 
 ## Pretrained image classifiers
 

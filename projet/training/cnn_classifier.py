@@ -24,7 +24,7 @@ from threadpoolctl import threadpool_limits
 from torchvision.models import efficientnet_b0, efficientnet_b2, mobilenet_v3_large, mobilenet_v3_small
 
 from projet.mlops.tracking import start_run
-from projet.preprocessing.severstal import SeverstalDataset
+from projet.preprocessing.severstal import SeverstalDataset, resize_aligned
 from projet.training.baselines import choose_threshold
 from projet.training.tune_binary import metrics_for
 from projet.timing import benchmark_inference
@@ -90,9 +90,10 @@ def cache_images(dataset, indices):
     images, masks, labels, ids, classes = [], [], [], [], []
     for number, index in enumerate(indices, start=1):
         sample = dataset[int(index)]
-        images.append(cv2.resize(sample["image"], (256, 64), interpolation=cv2.INTER_AREA))
+        resized_image, resized_masks = resize_aligned(sample["image"], sample["masks"], (256, 64))
+        images.append(resized_image)
         mask = np.any(sample["masks"], axis=0).astype(np.uint8)
-        masks.append(cv2.resize(mask, (256, 64), interpolation=cv2.INTER_NEAREST))
+        masks.append(np.any(resized_masks, axis=0).astype(np.uint8))
         labels.append(int(bool(len(sample["labels"]))))
         ids.append(sample["image_id"])
         classes.append([int(class_id in sample["labels"]) for class_id in range(4)])
@@ -230,7 +231,7 @@ def extract(dataset, indices, model, batch_size):
             batch = []
             for index in indices[offset:offset + batch_size]:
                 sample = dataset[int(index)]
-                image = cv2.resize(sample["image"], (256, 64), interpolation=cv2.INTER_AREA)
+                image = resize_aligned(sample["image"], sample["masks"], (256, 64))[0]
                 batch.append(image)
                 labels.append(int(bool(len(sample["labels"]))))
                 classes.append([int(class_id in sample["labels"]) for class_id in range(4)])

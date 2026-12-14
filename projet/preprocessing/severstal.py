@@ -13,6 +13,31 @@ from projet.preprocessing.augmentation import augment
 DATA_ROOT = Path(__file__).resolve().parents[2] / "donnees" / "severstal"
 
 
+def resize_aligned(image, masks, size):
+    """Resize an image and its independent masks without losing alignment.
+
+    ``size`` is ``(width, height)``. Area interpolation is used for the image
+    and nearest-neighbor interpolation for binary masks so mask edges stay
+    discrete. The caller can compare positive pixels before and after resizing
+    to detect small defects that the target resolution cannot represent.
+    """
+    image = np.asarray(image)
+    masks = np.asarray(masks)
+    if image.ndim != 2 or image.dtype != np.uint8:
+        raise ValueError("Image must be grayscale uint8")
+    if masks.ndim != 3 or masks.shape[1:] != image.shape or not np.isin(masks, (0, 1)).all():
+        raise ValueError("Masks must be binary with shape (classes, height, width)")
+    width, height = map(int, size)
+    if width < 1 or height < 1:
+        raise ValueError("Resize dimensions must be positive")
+    resized_image = cv2.resize(image, (width, height), interpolation=cv2.INTER_AREA)
+    resized_masks = np.stack([
+        cv2.resize(mask.astype(np.uint8), (width, height), interpolation=cv2.INTER_NEAREST)
+        for mask in masks
+    ]).astype(np.uint8)
+    return resized_image, resized_masks
+
+
 class SeverstalDataset(Dataset):
     """Return original-size grayscale images, xyxy boxes and four binary masks."""
 

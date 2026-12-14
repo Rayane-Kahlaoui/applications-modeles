@@ -8,9 +8,27 @@ import torch
 from projet.training.baselines import choose_threshold, extract_features
 from projet.training.region_baseline import crop_features, propose
 from projet.training.cnn_classifier import CustomCNN, ImageSamples
+from projet.training.segmentation import SegmentationSamples
 
 
 class BaselineTest(unittest.TestCase):
+    def test_segmentation_augmentation_keeps_masks_aligned(self):
+        image = np.zeros((96, 512), dtype=np.uint8)
+        image[20:40, 50:100] = 255
+        masks = np.zeros((4, 96, 512), dtype=np.uint8)
+        masks[1, 20:40, 50:100] = 1
+
+        class SampleData:
+            def __getitem__(self, index):
+                return {"image": image, "masks": masks}
+
+        samples = SegmentationSamples(SampleData(), [0], seed=0)
+        pixels, target = samples[0]
+        recovered = pixels[0].numpy() * 0.229 + 0.485
+        np.testing.assert_array_equal(recovered > 0.5, target[1].numpy() > 0.5)
+        self.assertEqual(samples.positive_images.tolist(), [0, 1, 0, 0])
+        self.assertEqual(samples.lost_positive_images.tolist(), [0, 0, 0, 0])
+
     def test_features_and_threshold(self):
         image = np.full((256, 1600), 128, dtype=np.uint8)
         for method in ("hog-sgd-svm", "texture-forest", "texture-multiscale"):

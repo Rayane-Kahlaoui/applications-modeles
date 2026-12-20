@@ -1,0 +1,87 @@
+{
+  "source": "https://raw.githubusercontent.com/waico/SKAB/master/data/",
+  "normal": "anomaly-free/anomaly-free.csv",
+  "normal_ranges_half_open": {
+    "train": [
+      0,
+      6583
+    ],
+    "stop": [
+      6583,
+      7524
+    ],
+    "normal_cal": [
+      7524,
+      8464
+    ],
+    "normal_val": [
+      8464,
+      9405
+    ]
+  },
+  "calibration": [
+    "valve1/0.csv",
+    "valve1/1.csv",
+    "valve1/2.csv",
+    "valve2/0.csv",
+    "other/1.csv",
+    "other/2.csv",
+    "normal_cal"
+  ],
+  "validation": [
+    "valve1/3.csv",
+    "valve1/4.csv",
+    "other/3.csv",
+    "other/4.csv",
+    "normal_val"
+  ],
+  "reserved_test": [
+    "other/10.csv",
+    "other/11.csv",
+    "other/12.csv",
+    "other/13.csv",
+    "other/14.csv",
+    "other/5.csv",
+    "other/6.csv",
+    "other/7.csv",
+    "other/8.csv",
+    "other/9.csv",
+    "valve1/10.csv",
+    "valve1/11.csv",
+    "valve1/12.csv",
+    "valve1/13.csv",
+    "valve1/14.csv",
+    "valve1/15.csv",
+    "valve1/5.csv",
+    "valve1/6.csv",
+    "valve1/7.csv",
+    "valve1/8.csv",
+    "valve1/9.csv",
+    "valve2/1.csv",
+    "valve2/2.csv",
+    "valve2/3.csv"
+  ],
+  "sensors": [
+    "Accelerometer1RMS",
+    "Accelerometer2RMS",
+    "Current",
+    "Pressure",
+    "Temperature",
+    "Thermocouple",
+    "Voltage",
+    "Volume Flow RateRMS"
+  ],
+  "sha256": {
+    "anomaly-free/anomaly-free.csv": "7641a8742957100ef424dd97adfb3eeab27d4d180645fe2b3c49b7f7146ae9a6",
+    "valve1/0.csv": "16af3f71313a23dd33d9b7b8065d836d05c3f9257588881cc7fbe07c076d9dc8",
+    "valve1/1.csv": "fe4493bf805baef4e6dfb864094275d8cc2ea80a16b3735e2752b18b6aefd812",
+    "valve1/2.csv": "90492413469261886c8896c327241448df5da73fd7739cabfec8dd82de3c0ce4",
+    "valve2/0.csv": "a6670e7a68c7c6ba62c649bd9d350633e80db624578e9529f2b736ced5e32bde",
+    "other/1.csv": "3beaf861bdfe9b4f4eff8e7567c1dd3f506fbd0ce667fc9399d04bd2dc70623d",
+    "other/2.csv": "951c326bf36366fa7615b8f28d22f80b3878036069a690f42b3e223737a6a8d1",
+    "valve1/3.csv": "cb6afea108eddfd8447307e405f86bbb764b8d8e9130d7849a46e1303e19b8b2",
+    "valve1/4.csv": "983aed9dc09991a57911091373c580e1b86d06aa983cd51678f108fd8d709654",
+    "other/3.csv": "f3c19a89f74f62a475c246b9263f161f7a734dd88304de803939cebaa55c7ebd",
+    "other/4.csv": "56ca23f4eb61d1347d079eb9a35c60a59b8b64e160c00dd0c2ec69e0df0b2a4b"
+  }
+}

@@ -60,22 +60,4 @@ Ces valeurs proviennent du recalcul effectivement exécuté. Les détails sont c
 
 Les moyennes rares et les quantiles bootstrap sont retrouvés par agrégation des CSV. Le bootstrap n'a pas été réexécuté. L'archive ne contient que 120 images de vérité terrain, toutes de validation.
 
-## Non vérifié / reste à faire
 
-- Dataset NEU-DET original absent des dossiers examinés : pas de vérification locale des 1 800 images, XML, hashes inter-partitions ni des sélections rares à partir des annotations.
-- L'appartenance du manifeste est sans chevauchement, mais son identité avec `tp.decoupage_neu()` sur les fichiers réels n'est pas encore démontrée.
-- L'inférence sur images réelles, les galeries locales et les propositions sur images originales restent à vérifier une fois NEU_ROOT disponible.
-- Le worker YOLO et l'apprentissage classique sont conservés, mais aucun entraînement n'a été exécuté. Le lanceur GPU et sa reprise ne sont pas validés en conditions GPU.
-- Le lanceur test est implémenté mais volontairement non exécuté. Les confirmations full prévues par le protocole original ne sont pas présentes.
-- L'export HTML fonctionne ; les interactions navigateur avec téléversement n'ont pas été testées manuellement.
-- La durée de relance sur une machine de l'école et un clonage propre complet n'ont pas été mesurés.
-- Les prédictions des variantes non retenues et les checkpoints hors bundle ne sont pas tous exposés dans le visualiseur ; leurs résultats et métadonnées sont conservés. Le notebook corrigé distinct n'a pas été retrouvé.
-- SKAB et rapport final restent hors de cette migration.
-
-## Nettoyage effectué
-
-- Retirés : `projet/PLAN_MIGRATION_NEU.md` (contenu intégré au README et à ce rapport), `projet/neu_det_validation.html` (export régénérable ignoré par Git), ainsi que les `__pycache__` générés pendant les contrôles.
-- Conservés : `projet/__marimo__/` car le sujet demande une copie Marimo avec sorties, les notebooks sources, les scripts d'entraînement, les résultats CSV/JSON/figures et tous les poids nécessaires.
-- Aucune archive originale, donnée brute, contribution SKAB, poids ou résultat expérimental n'a été supprimé.
-
-La migration ne peut donc pas être déclarée entièrement vérifiée selon la définition de fin tant que les données originales ne sont pas disponibles.

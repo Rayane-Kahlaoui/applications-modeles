@@ -146,4 +146,6 @@ Voir [projet/VERIFICATION_NEU.md](projet/VERIFICATION_NEU.md) pour le journal de
 
 ## Utilisation d'outils d'IA
 
-Des outils d'IA ont été utilisés pour assister l'audit, la migration du notebook, la documentation et les vérifications automatisées. Les résultats expérimentaux proviennent exclusivement des artefacts Kaggle et des recalculs locaux documentés.
+L’ensemble des notebooks a été conçu, développé et exécuté par mes soins. Le recours à des outils d’intelligence artificielle dans leur développement s’est limité à une assistance ponctuelle pour résoudre des erreurs techniques lorsque les recherches dans les documentations officielles et les forums spécialisés ne permettaient pas de trouver une solution satisfaisante.
+
+Des outils d’IA ont également été utilisés pour assister la migration des notebooks, la documentation et les vérifications automatisées. Les résultats expérimentaux proviennent exclusivement des artefacts Kaggle et des recalculs locaux documentés.

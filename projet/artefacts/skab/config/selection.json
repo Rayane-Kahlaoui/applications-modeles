@@ -1,0 +1,89 @@
+{
+  "profile": "standard",
+  "winner": "forest200_32",
+  "classical": "forest200_32",
+  "neural": "lstm_32",
+  "rules": {
+    "zmax_32": {
+      "model": "zmax",
+      "window": 32,
+      "last_only": false,
+      "path": null,
+      "threshold": 59.62359619140625,
+      "persistence": 3
+    },
+    "zrms_32": {
+      "model": "zrms",
+      "window": 32,
+      "last_only": false,
+      "path": null,
+      "threshold": 33.76471527099609,
+      "persistence": 1
+    },
+    "zshift_32": {
+      "model": "zshift",
+      "window": 32,
+      "last_only": false,
+      "path": null,
+      "threshold": 0.968034565448761,
+      "persistence": 3
+    },
+    "forest200_32": {
+      "model": "forest200",
+      "window": 32,
+      "last_only": false,
+      "path": "models/forest200_32.joblib",
+      "threshold": 0.6469967969236642,
+      "persistence": 3
+    },
+    "pca95_32": {
+      "model": "pca95",
+      "window": 32,
+      "last_only": false,
+      "path": "models/pca95_32.joblib",
+      "threshold": 2.6500267887115485,
+      "persistence": 1
+    },
+    "dense_32_last": {
+      "model": "dense",
+      "window": 32,
+      "last_only": true,
+      "path": "models/dense_32.pt",
+      "threshold": 463.77709533691404,
+      "persistence": 2
+    },
+    "dense_32": {
+      "model": "dense",
+      "window": 32,
+      "last_only": false,
+      "path": "models/dense_32.pt",
+      "threshold": 471.87397338867186,
+      "persistence": 3
+    },
+    "lstm_32_last": {
+      "model": "lstm",
+      "window": 32,
+      "last_only": true,
+      "path": "models/lstm_32.pt",
+      "threshold": 1132.246904296875,
+      "persistence": 2
+    },
+    "lstm_32": {
+      "model": "lstm",
+      "window": 32,
+      "last_only": false,
+      "path": "models/lstm_32.pt",
+      "threshold": 1127.0035546875,
+      "persistence": 1
+    }
+  },
+  "seed": 42,
+  "epochs_max": 40,
+  "warmup": 63,
+  "max_gap_s": 2,
+  "cost_miss": 100,
+  "cost_false": 5,
+  "normal_alarm_limit": 0.2,
+  "test_executed": false,
+  "scaler": "models/scaler.joblib"
+}

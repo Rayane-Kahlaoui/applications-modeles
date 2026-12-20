@@ -1,5 +1,34 @@
 # Vérifications locales — 20 décembre 2026
 
+## Complément : données originales et nouvelle inférence CPU
+
+Cette section remplace les limitations historiques ci-dessous concernant l'absence du dataset.
+
+- Archive `archive (1).zip` : 3 600 membres, contrôle CRC réussi ; SHA256 `322f16d86e5b2e1be0a2e3a6363218acce56ba0570f869e74654c30fe907888a`.
+- Extraction non destructive dans `donnees/NEU/`, arborescence interne conservée. Git ignore ce dossier.
+- 1 800 noms d'images, 1 799 contenus SHA256 distincts : `patches_101.jpg` et `patches_105.jpg` sont identiques, tous deux dans l'apprentissage.
+- Les 1 800 SHA256 correspondent à `audit.csv` Kaggle. Découpage exact 1 080/120/600 conforme à la copie des fonctions officielles ; aucune évaluation du test.
+- 123 images multiclasses, 188 divergences, 3 annotations dupliquées confirmées. Les 263 objets de validation sont identiques aux annotations exportées.
+- Sélections enregistrées 0, 42, 123 : 15 images positives inclusion chacune ; 866 images conservées par sélection.
+- Inférence réelle sur 120 images pour classique, Standard, Texture, C03, Target2 graines 0/42/123 : 54,77 secondes, audit et métriques inclus. Relecture des caches : 23,45 secondes.
+
+| Modèle | mAP Kaggle | mAP depuis cache | mAP nouvelle inférence | Coût Kaggle/cache | Coût nouvelle inférence |
+|---|---:|---:|---:|---:|---:|
+| Local | 0,109722 | 0,109722 | 0,109722 | 10830 | 10930 |
+| Standard | 0,411546 | 0,411546 | 0,411546 | 2925 | 2975 |
+| Texture | 0,414087 | 0,414087 | 0,414087 | 2990 | 3140 |
+| C03 | 0,405900 | 0,405900 | 0,405900 | 2810 | 2810 |
+
+Les AP50 et AP75 concordent également. Les tableaux complets, dont les modèles rares, précision, rappel, FP/FN et coûts, sont reproductibles par `python -m projet.neu.replay` dans `sorties/neu_validation/comparison.csv`. Les résultats historiques ne sont pas modifiés.
+
+Les comparaisons de scores par rang montrent des écarts jusqu'à environ 4,9e-6 pour YOLO et 2,3e-15 pour le classique. Les seuils ont parfois exactement la valeur d'un score historique : respectivement 2/1/3/0 franchissements pour Local/Standard/Texture/C03 expliquent leurs coûts différents. Aucun epsilon ni seuil retouché n'est appliqué. Pour les quatre modèles principaux, mêmes classes et nombres de boîtes ; écarts de coordonnées inférieurs à 0,002 pixel. Target2 graine 0 présente un changement de rang (la comparaison brute par rang ne suffit pas à mesurer sa localisation), et Target2 graine 123 un nombre de détections différent sur une image. Une analyse par appariement reste nécessaire pour ces deux exceptions. Tolérances descriptives, pas une garantie universelle CPU/GPU.
+
+`uv sync --locked`, `git status`, `git lfs status` et `git lfs fsck` réussissent sans désactiver les filtres. Les refus DLL/LFS du sandbox ne se reproduisent pas hors sandbox. Aucun correctif des filtres Git n'est nécessaire. Un nouvel environnement intégral et Linux restent à tester.
+
+Marimo a été lancé réellement sur localhost:2718 : les 18 sections sont rendues sans erreur détectée par le sélecteur `marimo-error`. Sélection d'image, changement de modèle de coût, curseur de seuil, bouton d'audit, téléversement d'une image réelle et déclenchement de l'inférence ont été exercés dans le navigateur. La vérification visuelle exhaustive des résultats après chaque interaction, des FP/FN et de chaque figure reste à terminer ; ces actions seules ne constituent pas une certification complète de l'interface.
+
+Aucune suppression supplémentaire, aucun commit/push, aucun entraînement, aucune modification SKAB/TD et aucune évaluation officielle. Le protocole full, le rapport final et SKAB restent des livrables distincts.
+
 ## Exécuté avec succès
 
 - Extraction non destructive : 549 membres inventoriés dans les archives externe et imbriquée, CRC lus, 21 empreintes de modèles comparées au manifeste.

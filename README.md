@@ -4,6 +4,48 @@ Ce dépôt contient l'étude académique d'inspection de tôles du projet Usine 
 
 ## Organisation
 
+### SKAB : export Kaggle exact intégré
+
+Le notebook exécuté donne 110 € et 22 fausses alertes pour Isolation Forest.
+L’archive `SKAB_V3_standard_local.zip` est une exécution distincte et n’est
+pas utilisée. L’export officiel `SKAB_V3_standard.zip` a été vérifié et intégré.
+
+Les dossiers `config/`, `models/`, `tables/` et `figures/` sont dans
+`projet/artefacts/skab/`. Les empreintes et la provenance sont vérifiées
+avant le chargement des poids.
+
+```sh
+uv sync --locked
+uv run marimo run projet/skab.py
+uv run python -m projet.run --task neu
+uv run python -m projet.run --task skab --download-skab
+uv run python -m projet.run --task all
+```
+
+Le téléchargement explicite conserve les CSV de développement dans
+`donnees/SKAB/`. Ensuite, ne plus passer `--download-skab` pour rejouer
+hors connexion. Les nouvelles mesures restent séparées des exports Kaggle.
+
+Une fois l’évaluation SKAB explicitement autorisée, la commande préparée
+(volontairement non exécutée) est :
+
+```sh
+uv run python -m projet.run --task skab --final-skab --download-skab
+```
+
+Les seuils restent figés ; les sorties de test sont séparées. La procédure
+NEU-DET est décrite dans la section « Test officiel » ci-dessous.
+
+La commande commune a pris **22,53 s** sur la machine locale, avec le cache
+NEU-DET et une nouvelle inférence SKAB CPU (1,48 s pour SKAB). Les trois
+sources sont comparées dans `sorties/skab_validation/comparison.csv`.
+Isolation Forest : AP 0,38038, 4 événements sur 4, 22 fausses alertes,
+délai médian 61 s et coût hypothétique 110 € dans les trois sources.
+Les neuf coûts sont reproduits par la nouvelle inférence. La relecture
+des scores CSV de `zshift_32` ajoute une fausse alerte (265 € contre 260 €)
+avec le même seuil strict ; la divergence est conservée dans
+`cached_metric_drift.csv`, sans recalibration.
+
 - `projet/neu_det.py` : notebook Marimo principal, rédigé en français.
 - `projet/neu/` : lecture du dataset, métriques, calibration, inférence, référence classique, entraînement optionnel et verrou du test.
 - `projet/artefacts/neu_det/` : poids, prédictions, annotations, métriques, figures, configurations et inventaire V3.1.
@@ -22,6 +64,16 @@ uv sync --locked
 Le notebook utilise l'environnement déclaré dans `pyproject.toml`. Les poids et prédictions du bundle sont locaux ; aucune installation ni connexion réseau n'est déclenchée par le notebook.
 
 ## Dataset NEU-DET
+
+La copie originale a maintenant été vérifiée : extraire l'archive sans changer son arborescence dans `donnees/NEU/` (donc `donnees/NEU/NEU-DET/IMAGES` et `ANNOTATIONS`). Les 1 800 empreintes correspondent à l'audit Kaggle. Deux images d'apprentissage sont identiques : il existe 1 799 contenus distincts.
+
+Pour une nouvelle inférence CPU sur les 120 images de validation, puis la comparaison aux exports :
+
+```sh
+uv run python -m projet.neu.replay
+```
+
+Les nouvelles prédictions et comparaisons sont dans `sorties/neu_validation/`, sans écraser les résultats Kaggle. Le script reprend les modèles déjà calculés ; conserver ce dossier uniquement avec les mêmes poids, données et environnement. Un premier passage a pris 54,77 secondes. Les coûts aux seuils exacts peuvent différer malgré des AP identiques ; voir le rapport de vérification.
 
 Le dataset original n'est pas versionné. Il doit être récupéré depuis le dataset Kaggle du projet et placé dans `donnees/NEU/`, ou exposé via `NEU_ROOT` vers un dossier nommé `NEU` contenant les images et XML Pascal VOC.
 
@@ -88,7 +140,7 @@ Le lanceur vérifie le split, applique les seuils gelés, écrit un verrou et re
 
 Le recalcul local retrouve les métriques Kaggle à 10⁻⁶ : mAP50–95 0,109722 (classique), 0,411546 (Standard), 0,414087 (Texture), 0,393645 (Hard), 0,368540 (Mixed) et 0,405900 (C03). C03 est le choix formel selon robustesse et coût, avec coût réajusté 2 810 € sous les hypothèses 5 €/FP et 50 €/FN.
 
-Le dataset original n'était pas présent lors de cette migration et l'URL Kaggle fournie n'a pas permis de téléchargement public sans authentification. Les contrôles XML, l'inférence sur images réelles, la galerie locale et la comparaison image-par-image sont donc prêts mais restent à exécuter dès que `NEU_ROOT` est disponible. Les résultats ne démontrent ni économies industrielles ni performance finale sur le test. Le volet SKAB et le rapport de dix pages restent des livrables distincts.
+Le dataset original est désormais disponible et les contrôles XML, de partitions et l'inférence réelle de sept modèles ont été exécutés. Les résultats ne démontrent ni économies industrielles ni performance finale sur le test. Le volet SKAB et le rapport de dix pages restent des livrables distincts.
 
 Voir [projet/VERIFICATION_NEU.md](projet/VERIFICATION_NEU.md) pour le journal de vérification et les limites exactes.
 

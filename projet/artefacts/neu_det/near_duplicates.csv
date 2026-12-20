@@ -1,0 +1,2 @@
+first,second,distance,ssim,first_split,second_split
+patches_105.jpg,patches_101.jpg,0,1.0,train,train

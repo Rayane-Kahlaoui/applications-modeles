@@ -8,3 +8,9 @@ __pycache__/
 /sorties/
 /DataPrep/raw/
 /DataPrep/processed/
+*.html
+*.log
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+projet/**/__pycache__/

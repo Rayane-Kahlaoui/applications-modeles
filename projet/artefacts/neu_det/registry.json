@@ -1,0 +1,132 @@
+{
+  "local": {
+    "family": "classical",
+    "path": "a55273d3caa3bfa26c5b.joblib",
+    "kind": "local",
+    "rounds": 0,
+    "refine": false
+  },
+  "standard": {
+    "family": "yolo",
+    "path": "569be6025954ad50d309.pt",
+    "size": 320,
+    "mode": "raw"
+  },
+  "texture": {
+    "family": "yolo",
+    "path": "d69fe1c3822e51d994d9.pt",
+    "size": 320,
+    "mode": "raw"
+  },
+  "hard": {
+    "family": "yolo",
+    "path": "f6265a076b51849431a6.pt",
+    "size": 320,
+    "mode": "raw"
+  },
+  "mixed": {
+    "family": "yolo",
+    "path": "a5ebb4fd68baf0799d76.pt",
+    "size": 320,
+    "mode": "raw"
+  },
+  "C03": {
+    "family": "yolo",
+    "path": "6f56d90fe8c8fa2a97c3.pt",
+    "size": 320,
+    "mode": "raw"
+  },
+  "rare_0_classic": {
+    "family": "classical",
+    "path": "b97461155ce21a9d1f2a.joblib",
+    "kind": "local",
+    "rounds": 0,
+    "refine": false
+  },
+  "rare_0_standard": {
+    "family": "yolo",
+    "path": "547d1f9fb88550611011.pt",
+    "size": 320,
+    "mode": "raw"
+  },
+  "rare_0_texture": {
+    "family": "yolo",
+    "path": "4033185a9f39b01e52ce.pt",
+    "size": 320,
+    "mode": "raw"
+  },
+  "rare_0_R02": {
+    "family": "yolo",
+    "path": "dc01c9d6be4e42b34137.pt",
+    "size": 320,
+    "mode": "raw"
+  },
+  "rare_0_target2": {
+    "family": "yolo",
+    "path": "a7923f8959f51138ed5e.pt",
+    "size": 320,
+    "mode": "raw"
+  },
+  "rare_42_classic": {
+    "family": "classical",
+    "path": "c8e154f74a92424a6649.joblib",
+    "kind": "local",
+    "rounds": 0,
+    "refine": false
+  },
+  "rare_42_standard": {
+    "family": "yolo",
+    "path": "ae465f26c805049d87ab.pt",
+    "size": 320,
+    "mode": "raw"
+  },
+  "rare_42_texture": {
+    "family": "yolo",
+    "path": "514c58d85e65c42da2b0.pt",
+    "size": 320,
+    "mode": "raw"
+  },
+  "rare_42_R02": {
+    "family": "yolo",
+    "path": "dc29fb92e2eda5080b9f.pt",
+    "size": 320,
+    "mode": "raw"
+  },
+  "rare_42_target2": {
+    "family": "yolo",
+    "path": "8f46875ec4e0599e4393.pt",
+    "size": 320,
+    "mode": "raw"
+  },
+  "rare_123_classic": {
+    "family": "classical",
+    "path": "5bbdb52d4604e28ecc0c.joblib",
+    "kind": "local",
+    "rounds": 0,
+    "refine": false
+  },
+  "rare_123_standard": {
+    "family": "yolo",
+    "path": "37136d4fa723f682eecd.pt",
+    "size": 320,
+    "mode": "raw"
+  },
+  "rare_123_texture": {
+    "family": "yolo",
+    "path": "2917bc42f890b5475814.pt",
+    "size": 320,
+    "mode": "raw"
+  },
+  "rare_123_R02": {
+    "family": "yolo",
+    "path": "d8ce44854fcea825854d.pt",
+    "size": 320,
+    "mode": "raw"
+  },
+  "rare_123_target2": {
+    "family": "yolo",
+    "path": "5d8e6370399a3aea40f1.pt",
+    "size": 320,
+    "mode": "raw"
+  }
+}

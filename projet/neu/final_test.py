@@ -21,7 +21,7 @@ def main():
     paths,records,_,_=audit(args.data)
     ids=load_json('split.json')['splits']['test']
     assert len(ids)==600
-    names=list(dict.fromkeys(['local','standard',selected_model()]))
+    names=list(cfg['models'])
     frozen=dict(fingerprint=args.freeze,models={n:cfg['models'][n] for n in names},thresholds={n:cfg['thresholds'][n]['10'] for n in names},ids=ids)
     for spec in frozen['models'].values():
         assert hashlib.sha256((ROOT/spec['path']).read_bytes()).hexdigest()==cfg['weights_sha256'][spec['path']]

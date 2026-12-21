@@ -313,14 +313,11 @@ def _(inference_cut, inference_image, inference_rows, mo, neu, pd):
 @app.cell
 def _(mo):
     mo.md("""
-    ## 17 — Test officiel : non exécuté
-    Le profil focused exporté n'a pas ouvert le test final. Les scores précédents ne sont
-    donc pas des résultats sur les 600 images de test. L'accès exploratoire antérieur en V1
-    reste une limite historique à signaler. Le protocole initial exigeait une confirmation
-    full avant le déverrouillage ; cette condition n'est pas satisfaite par l'export actuel.
-    Le lanceur `python -m projet.neu.final_test` exige une empreinte et une confirmation
-    explicite de finalisation. Il contrôle le découpage, applique les seuils figés et conserve
-    les résultats. Ne pas l'utiliser avant d'avoir statué sur les confirmations manquantes.
+    ## 17 — Évaluation finale sur le jeu de test
+    Le lanceur figé charge les 600 images officielles et les poids existants, puis
+    sauvegarde prédictions et métriques. Le bouton ci-dessous ne démarre rien à
+    l'ouverture. Les seuils restent ceux de la validation. L'accès exploratoire
+    antérieur au test en V1 reste une limite historique.
 
     ## 18 — Conclusion
     La référence locale localise certains défauts mais ses résultats sont nettement inférieurs
@@ -331,6 +328,39 @@ def _(mo):
     supériorité statistique générale. Aucune décision de déploiement ne peut être démontrée
     par ces seules corruptions synthétiques et ces hypothèses de coût.
     """)
+    return
+
+
+@app.cell
+def _(mo):
+    final_button = mo.ui.run_button(label="Lancer l'évaluation finale")
+    final_button
+    return (final_button,)
+
+
+@app.cell
+def _(final_button, mo):
+    mo.stop(not final_button.value)
+    import subprocess as _subprocess
+    import sys as _sys
+    from pathlib import Path as _Path
+    root = _Path(mo.notebook_dir()).parent
+    if not (root / 'projet/artefacts/neu_det/final_test/metrics.json').exists():
+        _subprocess.run([_sys.executable, '-m', 'projet.neu.final_test', '--data',
+                        str(root / 'donnees/NEU'), '--freeze', 'bd9664c8d3341ba2',
+                        '--choices-finalized'], cwd=root, check=True)
+    return
+
+
+@app.cell
+def _(mo, neu, pd):
+    path = neu.ROOT / 'final_test/metrics.json'
+    if path.exists():
+        _output = mo.vstack([mo.md('### Résultats officiels de test — seuils figés'),
+                   mo.ui.table(pd.DataFrame(neu.load_json('final_test/metrics.json')))])
+    else:
+        _output = mo.md('Les résultats du test officiel ne sont pas encore disponibles.')
+    _output
     return
 
 

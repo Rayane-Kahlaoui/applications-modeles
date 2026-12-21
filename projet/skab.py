@@ -57,6 +57,19 @@ def _(bundle, mo, pd, skab):
 
 
 @app.cell
+def _(mo, pd):
+    from pathlib import Path as _Path
+    result = _Path(__file__).resolve().parent / "artefacts/skab_test/comparison.csv"
+    if result.exists():
+        _table = pd.read_csv(result)
+        _output = mo.vstack([mo.md("## Test officiel — paramètres figés"), mo.ui.table(_table)])
+    else:
+        _output = mo.md("Les résultats du test officiel ne sont pas encore disponibles dans cette copie.")
+    _output
+    return
+
+
+@app.cell
 def _(bundle, mo):
     mo.accordion({path.stem: mo.image(str(path))
                   for path in sorted((bundle / "figures").glob("*.png"))})
@@ -108,6 +121,26 @@ def _(mo):
     les délais doivent être examinés lors d'un pilote supervisé. Le test officiel
     est réservé et ne sert ni à la sélection ni à la calibration.
     """)
+    return
+
+
+@app.cell
+def _(mo):
+    final_button = mo.ui.run_button(label="Lancer l'évaluation finale")
+    final_button
+    return (final_button,)
+
+
+@app.cell
+def _(final_button, mo):
+    mo.stop(not final_button.value)
+    import subprocess as _subprocess
+    import sys as _sys
+    from pathlib import Path as _RootPath
+    root = _RootPath(mo.notebook_dir()).parent
+    if not (root / 'projet/artefacts/skab_test/comparison.csv').exists():
+        _subprocess.run([_sys.executable, '-m', 'projet.run', '--task', 'skab',
+                        '--final-skab', '--download-skab'], cwd=root, check=True)
     return
 
 

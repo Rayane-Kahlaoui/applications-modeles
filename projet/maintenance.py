@@ -422,6 +422,8 @@ def replay(*, download=False, final=False):
     import time
 
     start = time.perf_counter()
+    if final and not (ROOT / 'projet/artefacts/final_freeze.json').is_file():
+        raise RuntimeError('Manifeste de gel absent')
     torch.set_num_threads(2)
     scaler, models = load_models()
     frames = load_frames(ROOT / "donnees/SKAB", download=download, final=final)
@@ -430,6 +432,10 @@ def replay(*, download=False, final=False):
     fresh = {name: score_frame(frames[name], scaler, models) for name in development}
     out = ROOT / "sorties" / ("skab_test" if final else "skab_validation")
     out.mkdir(parents=True, exist_ok=True)
+    if final:
+        for recording in ids:
+            pd.concat([frames[recording][['datetime', 'anomaly']], fresh[recording]], axis=1).to_csv(
+                out / (recording.replace('/', '_') + '_scores.csv.gz'), index=False)
     sources = {"local": fresh}
     if not final:
         exported = pd.read_csv(BUNDLE / "tables/scores.csv.gz", parse_dates=["datetime"],

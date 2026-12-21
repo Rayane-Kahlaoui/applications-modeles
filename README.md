@@ -34,4 +34,6 @@ La reproduction commune locale a pris 22,53 s avec cache NEU-DET et nouvelle inf
 
 **Limites :** la comparaison SKAB de validation comporte quatre événements et l'apprentissage sain utilise un seul enregistrement. Deux images NEU-DET d'apprentissage sont identiques. Les coûts sont hypothétiques. La relecture CSV de `zshift_32` ajoute une fausse alerte sur validation, sans changement du seuil. Un accès exploratoire antérieur au test NEU-DET en V1 est documenté.
 
-**Usage d'IA :** des assistants ont contribué substantiellement à l'audit, au portage Python/Marimo, à la documentation et aux contrôles. Le groupe doit vérifier, comprendre et assumer le contenu final. Les mesures proviennent des exécutions Kaggle ou de calculs locaux authentiques.
+## Utilisation d'outils d'IA
+
+Les notebooks Kaggle expérimentaux ont été conçus, développés et exécutés par l'auteur du projet. Une assistance ponctuelle d'IA a été utilisée pour résoudre des erreurs techniques. Des outils d'IA ont également contribué de façon substantielle à l'audit des artefacts, au portage Python/Marimo, à la documentation et aux contrôles automatisés. Les résultats expérimentaux proviennent des exécutions Kaggle et des calculs locaux sur les fichiers authentiques ; le groupe doit vérifier, comprendre et assumer le contenu final.
